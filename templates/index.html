@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}SentiAI — Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+    <!-- Hero Section -->
+    <div class="hero-section text-center mb-5">
+        <div class="hero-badge mb-3">
+            <i class="bi bi-stars me-1"></i> AI-Powered NLP Analysis
+        </div>
+        <h1 class="hero-title">Understand What People <span class="gradient-text">Feel</span></h1>
+        <p class="hero-subtitle">Real-time sentiment classification · Emotion detection · Trend analysis</p>
+    </div>
+
+    <!-- Text Input Card -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-xl-10">
+            <div class="glass-card p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="card-icon me-3"><i class="bi bi-chat-text-fill"></i></div>
+                    <div>
+                        <h5 class="mb-0 fw-700">Analyze Text</h5>
+                        <small class="text-muted">Enter any text to get instant sentiment & emotion breakdown</small>
+                    </div>
+                </div>
+
+                <!-- Source tabs -->
+                <div class="source-tabs mb-3">
+                    <button class="source-tab active" data-source="Text Input" id="tab-text">
+                        <i class="bi bi-keyboard me-1"></i>Free Text
+                    </button>
+                    <button class="source-tab" data-source="Amazon Review" id="tab-amazon">
+                        <i class="bi bi-bag-check me-1"></i>Amazon Review
+                    </button>
+                    <button class="source-tab" data-source="Social Media" id="tab-social">
+                        <i class="bi bi-share me-1"></i>Social Media
+                    </button>
+                    <button class="source-tab" data-source="News Headline" id="tab-news">
+                        <i class="bi bi-newspaper me-1"></i>News Headline
+                    </button>
+                </div>
+
+                <div class="input-wrapper">
+                    <textarea id="textInput" class="form-control glass-textarea" rows="5"
+                        placeholder="Type or paste your text here... e.g. 'The product exceeded all my expectations! Absolutely love it.'"></textarea>
+                    <div class="input-footer">
+                        <span class="char-count"><span id="charCount">0</span> / 5000</span>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" id="clearBtn">
+                                <i class="bi bi-x-circle me-1"></i>Clear
+                            </button>
+                            <button class="btn btn-primary btn-analyze" id="analyzeBtn">
+                                <i class="bi bi-cpu me-1"></i>Analyze Sentiment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample texts -->
+                <div class="sample-texts mt-3">
+                    <small class="text-muted me-2">Try a sample:</small>
+                    <button class="sample-chip" data-text="I absolutely love this product! It works perfectly and the quality is outstanding. Best purchase I've made this year!">😊 Positive</button>
+                    <button class="sample-chip" data-text="This is the worst experience ever. The product broke after one day. Complete waste of money and terrible customer service.">😠 Negative</button>
+                    <button class="sample-chip" data-text="The item arrived on time. It looks exactly as described in the photos. Nothing special, just average quality.">😐 Neutral</button>
+                    <button class="sample-chip" data-text="I'm so excited about the surprise announcement! But also a bit scared and anxious about what it means for the future.">🎭 Mixed</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section (hidden initially) -->
+    <div id="resultsSection" class="d-none mb-5">
+        <div class="row g-4">
+
+            <!-- Main Sentiment Card -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 text-center result-card" id="sentimentCard">
+                    <div class="result-icon-wrap mb-3">
+                        <div class="result-emoji" id="resultEmoji">😐</div>
+                    </div>
+                    <div class="sentiment-badge-large" id="sentimentBadge">Neutral</div>
+                    <div class="score-display mt-3">
+                        <div class="score-label">Sentiment Score</div>
+                        <div class="score-value" id="scoreValue">0.00</div>
+                    </div>
+                    <div class="gauge-container mt-3">
+                        <div class="gauge-track">
+                            <div class="gauge-fill" id="gaugeFill"></div>
+                            <div class="gauge-marker" id="gaugeMarker"></div>
+                        </div>
+                        <div class="gauge-labels">
+                            <span>Negative</span><span>Neutral</span><span>Positive</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <h6 class="card-section-title mb-3"><i class="bi bi-speedometer2 me-2"></i>Analysis Metrics</h6>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-label">Confidence</div>
+                            <div class="metric-value" id="metricConfidence">—</div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" id="barConfidence"></div>
+                            </div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Polarity</div>
+                            <div class="metric-value" id="metricPolarity">—</div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" id="barPolarity"></div>
+                            </div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Subjectivity</div>
+                            <div class="metric-value" id="metricSubjectivity">—</div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" id="barSubjectivity"></div>
+                            </div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">VADER Compound</div>
+                            <div class="metric-value" id="metricVader">—</div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" id="barVader"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vader-breakdown mt-3">
+                        <h6 class="card-section-title"><i class="bi bi-bar-chart me-2"></i>VADER Breakdown</h6>
+                        <div class="d-flex gap-2 mt-2">
+                            <div class="vader-pill positive">
+                                <span class="vader-pill-label">Pos</span>
+                                <span class="vader-pill-val" id="vaderPos">0</span>
+                            </div>
+                            <div class="vader-pill neutral-pill">
+                                <span class="vader-pill-label">Neu</span>
+                                <span class="vader-pill-val" id="vaderNeu">0</span>
+                            </div>
+                            <div class="vader-pill negative">
+                                <span class="vader-pill-label">Neg</span>
+                                <span class="vader-pill-val" id="vaderNeg">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dominant Emotion Card -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <h6 class="card-section-title mb-3"><i class="bi bi-emoji-smile me-2"></i>Dominant Emotion</h6>
+                    <div class="dominant-emotion-display">
+                        <div class="dominant-emotion-icon" id="dominantIcon">🔍</div>
+                        <div class="dominant-emotion-name" id="dominantName">Analyzing...</div>
+                        <div class="dominant-emotion-score" id="dominantScore">—</div>
+                    </div>
+                    <div class="emotion-chips mt-3" id="emotionChips">
+                        <!-- filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mt-0">
+            <div class="col-lg-6">
+                <div class="glass-card p-4">
+                    <h6 class="card-section-title mb-3"><i class="bi bi-activity me-2"></i>Emotion Radar</h6>
+                    <div id="emotionRadarChart" style="height: 320px;"></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-card p-4">
+                    <h6 class="card-section-title mb-3"><i class="bi bi-bar-chart-fill me-2"></i>Emotion Distribution</h6>
+                    <div id="emotionBarChart" style="height: 320px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State Prompt -->
+    <div id="emptyState" class="text-center py-5">
+        <div class="empty-state-icon">🧠</div>
+        <h4 class="mt-3 text-muted">Ready to Analyze</h4>
+        <p class="text-muted">Enter text above and click <strong>Analyze Sentiment</strong> to get started</p>
+    </div>
+
+    <!-- Live Stats Cards -->
+    <div class="row g-3 mb-4" id="statsRow">
+        <div class="col-6 col-md-3">
+            <div class="stat-mini-card">
+                <div class="stat-mini-icon positive"><i class="bi bi-emoji-smile-fill"></i></div>
+                <div>
+                    <div class="stat-mini-val" id="statTotal">—</div>
+                    <div class="stat-mini-label">Total Analyses</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-mini-card">
+                <div class="stat-mini-icon success"><i class="bi bi-arrow-up-circle-fill"></i></div>
+                <div>
+                    <div class="stat-mini-val" id="statPositive">—</div>
+                    <div class="stat-mini-label">Positive</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-mini-card">
+                <div class="stat-mini-icon danger"><i class="bi bi-arrow-down-circle-fill"></i></div>
+                <div>
+                    <div class="stat-mini-val" id="statNegative">—</div>
+                    <div class="stat-mini-label">Negative</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-mini-card">
+                <div class="stat-mini-icon info"><i class="bi bi-database-fill"></i></div>
+                <div>
+                    <div class="stat-mini-val" id="statBatch">—</div>
+                    <div class="stat-mini-label">Batch Records</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay d-none" id="loadingOverlay">
+    <div class="loading-card">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Analyzing with NLP engines...</div>
+        <div class="loading-sub">VADER · TextBlob · NRCLex</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.PAGE = 'index';
+</script>
+{% endblock %}

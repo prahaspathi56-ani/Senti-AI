@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}SentiAI — History{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+    <!-- Page Header -->
+    <div class="page-header mb-5">
+        <div class="page-header-icon"><i class="bi bi-clock-history"></i></div>
+        <div>
+            <h1 class="page-title">Analysis History</h1>
+            <p class="page-subtitle">All past text analyses — filter, search, and explore your NLP results</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="glass-card p-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label text-muted small">Filter by Sentiment</label>
+                <select class="form-select glass-select" id="filterSentiment">
+                    <option value="">All Sentiments</option>
+                    <option value="Positive">Positive</option>
+                    <option value="Negative">Negative</option>
+                    <option value="Neutral">Neutral</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted small">Filter by Source</label>
+                <select class="form-select glass-select" id="filterSource">
+                    <option value="">All Sources</option>
+                    <option value="Text Input">Text Input</option>
+                    <option value="Amazon Review">Amazon Review</option>
+                    <option value="Social Media">Social Media</option>
+                    <option value="News Headline">News Headline</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" id="applyFilters">
+                        <i class="bi bi-funnel me-2"></i>Apply Filters
+                    </button>
+                    <button class="btn btn-outline-secondary" id="resetFilters">
+                        <i class="bi bi-x-circle me-2"></i>Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trend Chart -->
+    <div class="glass-card p-4 mb-4">
+        <h6 class="card-section-title mb-3"><i class="bi bi-graph-up-arrow me-2"></i>Sentiment Trend Over Time</h6>
+        <div id="trendChart" style="height: 280px;"></div>
+    </div>
+
+    <!-- Table -->
+    <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="card-section-title mb-0">
+                <i class="bi bi-list-ul me-2"></i>Records
+                <span class="badge ms-2" id="totalBadge">Loading...</span>
+            </h6>
+            <div class="d-flex gap-2">
+                <a href="/api/export/csv" class="btn btn-success btn-sm">
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+                </a>
+                <a href="/api/export/pdf" class="btn btn-danger btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table glass-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Text Preview</th>
+                        <th>Sentiment</th>
+                        <th>Score</th>
+                        <th>Confidence</th>
+                        <th>Emotion</th>
+                        <th>Source</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <tr><td colspan="8" class="text-center text-muted py-4">
+                        <div class="loading-spinner-sm d-inline-block me-2"></div>
+                        Loading history...
+                    </td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-center mt-3">
+            <nav>
+                <ul class="pagination pagination-sm" id="pagination"></ul>
+            </nav>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.PAGE = 'history';</script>
+{% endblock %}
